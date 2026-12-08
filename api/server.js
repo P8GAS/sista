@@ -51,6 +51,18 @@ function authenticateToken(req, res, next) {
   try {
     const user = jwt.verify(token, process.env.JWT);
 
+    // Activity in the last 10 minutes before expiration extends the token by 30 minutes.
+    if (user.exp - Date.now() / 1000 <= 10 * 60) {
+      user.exp += 30 * 60;
+
+      res.cookie('token', jwt.sign(user, process.env.JWT), {
+        httpOnly: true,
+        secure: isProduction,
+        sameSite: 'lax',
+        maxAge: user.exp * 1000 - Date.now()
+      });
+    }
+
     req.user = user;
 
     next();
@@ -503,7 +515,7 @@ app.post('/api/login', loginLimiter, async (req, res) => {
       },
       process.env.JWT,
       {
-        expiresIn: '2h'
+        expiresIn: '2d'
       }
     );
 
@@ -511,7 +523,7 @@ app.post('/api/login', loginLimiter, async (req, res) => {
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
-      maxAge: 2 * 60 * 60 * 1000
+      maxAge: 2 * 24 * 60 * 60 * 1000
     });
 
     return res.json({
