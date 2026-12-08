@@ -11,6 +11,7 @@ const helmet = require('helmet');
 
 const app = express();
 const isProduction = process.env.NODE_ENV === 'production';
+const SESSION_DURATION_SECONDS = 48 * 60 * 60; // 48 hours
 
 if (isProduction) {
   app.set('trust proxy', 1);
@@ -50,7 +51,28 @@ function authenticateToken(req, res, next) {
 
   try {
     const user = jwt.verify(token, process.env.JWT);
+    let currentTime = Math.floor(Date.now() / 1000);
+    let timeLeft = user.exp - currentTime;
+    if(timeLeft > 0 && timeLeft <= 600) {
+        const newExp = user.exp + 1800;
 
+        const renewedToken = jwt.sign(
+            {
+                userId: userId,
+                name: user.name,
+                surname: user.surname,
+                exp: newExp
+            },
+            process.env.JWT,
+        );
+
+        res.cookie('token', renewedToken, {
+            httpOnly: true,
+            secure: isProduction,
+            sameSite: 'lax',
+            maxAge: (newExp - currentTime) * 1000,
+        });
+    }
     req.user = user;
 
     next();
@@ -503,7 +525,7 @@ app.post('/api/login', loginLimiter, async (req, res) => {
       },
       process.env.JWT,
       {
-        expiresIn: '2h'
+        expiresIn: SESSION_DURATION_SECONDS
       }
     );
 
@@ -511,7 +533,7 @@ app.post('/api/login', loginLimiter, async (req, res) => {
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
-      maxAge: 2 * 60 * 60 * 1000
+      maxAge: SESSION_DURATION_SECONDS * 1000,
     });
 
     return res.json({
