@@ -19,7 +19,7 @@ export class ProfileModalComponent {
   closeModal: OutputEmitterRef<boolean> = output<boolean>();
 
   isSubmitting: boolean = false;
-
+  errorMessage: string = '';
   profileData: {name: string, surname: string, password: string, avatar: string} = {
     name: '',
     surname: '',
@@ -49,7 +49,7 @@ export class ProfileModalComponent {
         this.onClose();
       },
       error: (err: any): void => {
-        console.error('Update failed', err);
+        this.errorMessage = err.error?.message;
         this.isSubmitting = false;
       }
     });
