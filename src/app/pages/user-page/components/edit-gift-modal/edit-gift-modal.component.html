@@ -9,12 +9,22 @@
     <div class="modal-content shadow-lg glassy">
       <div class="modal-header">
         <h2 id="edit-profile-modal-title" class="modal-title fs-5 fw-bold">
-          Edit Profile
+          Edit Gift
         </h2>
         <button type="button" class="btn-close" aria-label="Close" (click)="onClose()"></button>
       </div>
 
       <form (ngSubmit)="onEditGift()">
+
+        @if (errorMessage) {
+          <div
+            class="alert alert-danger mb-2"
+            role="alert"
+          >
+            {{ errorMessage }}
+          </div>
+        }
+
         <div class="modal-body">
           <div class="mb-3">
             <label for="name" class="form-label fw-bold">Name</label>

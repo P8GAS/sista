@@ -22,6 +22,16 @@
       </div>
 
       <form (ngSubmit)="addGift()">
+
+        @if (errorMessage) {
+          <div
+            class="alert alert-danger mb-2"
+            role="alert"
+          >
+            {{ errorMessage }}
+          </div>
+        }
+
         <div class="modal-body">
           <div class="mb-3">
             <label for="name" class="form-label fw-bold">Name</label>
@@ -43,7 +53,6 @@
               name="brand"
               class="form-control"
               [(ngModel)]="newGift.brand"
-              required
             />
           </div>
 
@@ -68,7 +77,6 @@
               class="form-control"
               [(ngModel)]="newGift.url"
               placeholder="https://example.com"
-              required
             />
           </div>
 

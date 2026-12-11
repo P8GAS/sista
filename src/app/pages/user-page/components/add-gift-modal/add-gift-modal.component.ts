@@ -70,7 +70,7 @@ export class AddGiftModalComponent {
       },
       error: (error: any): void => {
         console.error(error);
-        this.errorMessage = 'Unable to add the gift.';
+        this.errorMessage = error.error?.message;
         this.isSubmittingGift = false;
       }
     });

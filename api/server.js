@@ -238,7 +238,7 @@ app.patch('/api/users/:id', authenticateToken, async (req, res) => {
     return res.status(200).json(updatedUser.rows[0]);
 
   } catch (error) {
-    console.error('Unable to update user - full error:', error);
+    console.error('Unable to update user :', error);
     console.error('PostgreSQL message:', error.message);
     console.error('PostgreSQL code:', error.code);
     console.error('PostgreSQL detail:', error.detail);
@@ -326,9 +326,9 @@ app.post('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
   const { userId } = req.params;
   const { name, brand, price, url, photo } = req.body;
 
-  if (!name || !name.trim() || !brand || !price || !url) {
+  if (!name || !name.trim() || !price) {
     return res.status(400).json({
-      message: 'You are missing required fields.'
+      message: 'Each gifts required a name and price.'
     });
   }
 
@@ -363,7 +363,6 @@ app.post('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
     res.status(201).json(result.rows[0]);
   } catch (error) {
     console.error(error);
-
     res.status(500).json({
       message: 'Unable to create gift.'
     });
@@ -432,18 +431,22 @@ app.patch('/api/users/:userId/gifts/reserve', authenticateToken, async (req, res
 
     res.status(200).json(result.rows[0]);
   } catch (error) {
-    console.error("Update error:", error);
+    console.error("Reserving error:", error);
     res.status(500).json({ error: "Server Error." });
   }
 });
 
 /**
- * Update a gift of the user
+ * Edit a gift of the user
  */
 app.patch('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
   const { userId } = req.params;
   const giftId = req.query.giftId;
   const { name, brand, price, url, photo } = req.body;
+
+  if(!name || !name.trim() || !price) {
+    return res.status(400).json({ error: "Gift require name and price." });
+  }
 
   if (!giftId) {
     return res.status(400).json({ error: "The giftId is required." });

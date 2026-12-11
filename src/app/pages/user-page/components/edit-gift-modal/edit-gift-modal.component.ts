@@ -22,7 +22,7 @@ export class EditGiftModalComponent {
   giftUpdated: OutputEmitterRef<Gift> = output<Gift>();
 
   isSubmitting: boolean = false;
-
+  errorMessage: string = '';
   giftData: {name: string, brand: string, price: number, url: string, photo: string} = {
     name: '',
     brand: '',
@@ -55,6 +55,7 @@ export class EditGiftModalComponent {
       },
       error: (err: any): void => {
         console.error('Error while editing gift', err);
+        this.errorMessage = err.error?.message;
         this.isSubmitting = false;
       }
     });
