@@ -22,10 +22,11 @@ export class AddGiftModalComponent {
 
   gifts: Gift[] = [];
 
-  newGift: {name: string, brand: string, price: number | null, url: string, photo: string} = {
+  newGift: {name: string, brand: string, price: number | null, comment: string, url: string, photo: string} = {
     name: '',
     brand: '',
-    price: null as number | null,
+    price: 0,
+    comment: '',
     url: '',
     photo: ''
   };
@@ -49,9 +50,10 @@ export class AddGiftModalComponent {
 
     this.giftService.createGift("" + this.userId, {
       name: this.newGift.name.trim(),
-      brand: this.newGift.brand.trim(),
+      brand: this.newGift.brand.trim() || null,
       price: this.newGift.price,
-      url: this.newGift.url.trim(),
+      comment: this.newGift.comment.trim() || null,
+      url: this.newGift.url.trim() || null,
       photo: this.newGift.photo.trim() || null
     }).subscribe({
       next: (): void => {
@@ -61,6 +63,7 @@ export class AddGiftModalComponent {
           name: '',
           brand: '',
           price: null,
+          comment: '',
           url: '',
           photo: ''
         };

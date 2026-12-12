@@ -69,6 +69,17 @@
           </div>
 
           <div class="mb-3">
+            <label for="comment" class="form-label fw-bold">Comment <span class="text-body-secondary">(size, priority, etc...)</span></label>
+            <textarea
+              id="comment"
+              type="text"
+              name="comment"
+              class="form-control"
+              [(ngModel)]="newGift.comment">
+            </textarea>
+          </div>
+
+          <div class="mb-3">
             <label for="url" class="form-label fw-bold">URL</label>
             <input
               id="url"

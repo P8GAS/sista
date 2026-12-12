@@ -23,10 +23,11 @@ export class EditGiftModalComponent {
 
   isSubmitting: boolean = false;
   errorMessage: string = '';
-  giftData: {name: string, brand: string, price: number, url: string, photo: string} = {
+  giftData: {name: string, brand: string, price: number, comment: string, url: string, photo: string} = {
     name: '',
     brand: '',
     price: 0,
+    comment: '',
     url: '',
     photo: ''
   };
@@ -38,6 +39,7 @@ export class EditGiftModalComponent {
         name: current.name,
         brand: current.brand,
         price: current.price,
+        comment: current.comment,
         url: current.url,
         photo: current.photo || ''
       };
