@@ -22,7 +22,7 @@ export class EditGiftModalComponent {
   giftUpdated: OutputEmitterRef<Gift> = output<Gift>();
 
   isSubmitting: boolean = false;
-
+  errorMessage: string = '';
   giftData: {name: string, brand: string, price: number, url: string, photo: string} = {
     name: '',
     brand: '',
@@ -45,6 +45,7 @@ export class EditGiftModalComponent {
   }
 
   onEditGift(): void {
+    this.errorMessage = '';
     this.isSubmitting = true;
 
     this.giftService.editGift(this.userId(), this.gift().id, this.giftData).subscribe({
@@ -54,8 +55,10 @@ export class EditGiftModalComponent {
         this.onClose();
       },
       error: (err: any): void => {
-        console.error('Error while editing gift', err);
         this.isSubmitting = false;
+        console.error('Error while editing gift', err);
+
+        this.errorMessage = err.error?.message ?? 'Unable to edit gift';
       }
     });
   }
