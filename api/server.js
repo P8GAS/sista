@@ -407,11 +407,11 @@ app.patch('/api/users/:userId/gifts/reserve', authenticateToken, async (req, res
   const { reserved } = req.body;
 
   if (!giftId) {
-    return res.status(400).json({ error: "The giftId is required." });
+    return res.status(400).json({ message: "The giftId is required." });
   }
 
   if (typeof reserved !== 'boolean') {
-    return res.status(400).json({ error: "The 'reserved' value must be a boolean." });
+    return res.status(400).json({ message: "The 'reserved' value must be a boolean." });
   }
 
   try {
@@ -426,13 +426,13 @@ app.patch('/api/users/:userId/gifts/reserve', authenticateToken, async (req, res
     );
 
     if (result.rowCount === 0) {
-      return res.status(404).json({ error: "Gift not found or not belonging to this user." });
+      return res.status(404).json({ message: "Gift not found or not belonging to this user." });
     }
 
     res.status(200).json(result.rows[0]);
   } catch (error) {
     console.error("Reserving error:", error);
-    res.status(500).json({ error: "Server Error." });
+    res.status(500).json({ message: "Server Error." });
   }
 });
 
@@ -445,11 +445,11 @@ app.patch('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
   const { name, brand, price, url, photo } = req.body;
 
   if(!name || !name.trim() || !price) {
-    return res.status(400).json({ error: "Gift require name and price." });
+    return res.status(400).json({ message: "Gift require name and price." });
   }
 
   if (!giftId) {
-    return res.status(400).json({ error: "The giftId is required." });
+    return res.status(400).json({ message: "The giftId is required." });
   }
 
   try {
@@ -464,13 +464,13 @@ app.patch('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
     );
 
     if (result.rowCount === 0) {
-      return res.status(404).json({ error: "Gift not found or not belonging to this user." });
+      return res.status(404).json({ message: "Gift not found or not belonging to this user." });
     }
 
     res.status(200).json(result.rows[0]);
   } catch (error) {
     console.error("Update gift error:", error);
-    res.status(500).json({ error: "Server Error." });
+    res.status(500).json({ message: "Server Error." });
   }
 });
 
