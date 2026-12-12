@@ -39,32 +39,24 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(helmet());
 
-function authenticateToken(req, res, next) {
-  const token = req.cookies.token;
-
-  if (!token) {
-    return res.status(401).json({
-      message: 'Authentication required.'
-    });
-  }
-
-  try {
-    const user = jwt.verify(token, process.env.JWT);
-
-    req.user = user;
-
-    next();
-  } catch (error) {
-    return res.status(401).json({
-      message: 'Invalid or expired token.'
-    });
-  }
-}
+// ------------------------------------  SERVER  ------------------------------------
 
 app.get('/api/health', (req, res) => {
   res.json({ message: 'API gifts available.' });
 });
 
+app.listen(port, () => {
+  console.log(`API available on http://localhost:${port}`);
+});
+
+// ------------------------------------  END SERVER  ------------------------------------
+
+
+// ------------------------------------  USERS  ------------------------------------
+
+/**
+ * Get all users credentials
+ */
 app.get('/api/users', authenticateToken, async (req, res) => {
   try {
     const result = await pool.query(`
@@ -82,6 +74,9 @@ app.get('/api/users', authenticateToken, async (req, res) => {
   }
 });
 
+/**
+ * Create a new user
+ */
 app.post('/api/users', authenticateToken, async (req, res) => {
   try {
 
@@ -163,6 +158,9 @@ app.post('/api/users', authenticateToken, async (req, res) => {
   }
 });
 
+/**
+ * Edit the user credentials and/or avatar
+ */
 app.patch('/api/users/:id', authenticateToken, async (req, res) => {
   try {
     const { id } = req.params;
@@ -240,7 +238,7 @@ app.patch('/api/users/:id', authenticateToken, async (req, res) => {
     return res.status(200).json(updatedUser.rows[0]);
 
   } catch (error) {
-    console.error('Unable to update user - full error:', error);
+    console.error('Unable to update user :', error);
     console.error('PostgreSQL message:', error.message);
     console.error('PostgreSQL code:', error.code);
     console.error('PostgreSQL detail:', error.detail);
@@ -251,6 +249,9 @@ app.patch('/api/users/:id', authenticateToken, async (req, res) => {
   }
 });
 
+/**
+ * Get one user credentials
+ */
 app.get('/api/users/:id', authenticateToken, async (req, res) => {
   const { id } = req.params;
 
@@ -280,6 +281,14 @@ app.get('/api/users/:id', authenticateToken, async (req, res) => {
   }
 });
 
+// ------------------------------------  END USERS  ------------------------------------
+
+
+// ------------------------------------  GIFTS  ------------------------------------
+
+/**
+ * Gets all the user's gifts
+ */
 app.get('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
   const { userId } = req.params;
 
@@ -310,13 +319,16 @@ app.get('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
   }
 });
 
+/**
+ * Add a new gift to the user
+ */
 app.post('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
   const { userId } = req.params;
   const { name, brand, price, url, photo } = req.body;
 
-  if (!name || !name.trim() || !brand || !price || !url) {
+  if (!name || !name.trim() || !price) {
     return res.status(400).json({
-      message: 'You are missing required fields.'
+      message: 'Each gifts required a name and price.'
     });
   }
 
@@ -351,13 +363,15 @@ app.post('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
     res.status(201).json(result.rows[0]);
   } catch (error) {
     console.error(error);
-
     res.status(500).json({
       message: 'Unable to create gift.'
     });
   }
 });
 
+/**
+ * Delete a gift from the user
+ */
 app.delete('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
   const { userId } = req.params;
 
@@ -384,17 +398,20 @@ app.delete('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
   }
 });
 
+/**
+ * Reserve a gift of some user
+ */
 app.patch('/api/users/:userId/gifts/reserve', authenticateToken, async (req, res) => {
   const { userId } = req.params;
   const giftId = req.query.giftId;
   const { reserved } = req.body;
 
   if (!giftId) {
-    return res.status(400).json({ error: "The giftId is required." });
+    return res.status(400).json({ message: "The giftId is required." });
   }
 
   if (typeof reserved !== 'boolean') {
-    return res.status(400).json({ error: "The 'reserved' value must be a boolean." });
+    return res.status(400).json({ message: "The 'reserved' value must be a boolean." });
   }
 
   try {
@@ -409,23 +426,30 @@ app.patch('/api/users/:userId/gifts/reserve', authenticateToken, async (req, res
     );
 
     if (result.rowCount === 0) {
-      return res.status(404).json({ error: "Gift not found or not belonging to this user." });
+      return res.status(404).json({ message: "Gift not found or not belonging to this user." });
     }
 
     res.status(200).json(result.rows[0]);
   } catch (error) {
-    console.error("Update error:", error);
-    res.status(500).json({ error: "Server Error." });
+    console.error("Reserving error:", error);
+    res.status(500).json({ message: "Server Error." });
   }
 });
 
+/**
+ * Edit a gift of the user
+ */
 app.patch('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
   const { userId } = req.params;
   const giftId = req.query.giftId;
   const { name, brand, price, url, photo } = req.body;
 
+  if(!name || !name.trim() || !price) {
+    return res.status(400).json({ message: "Gift require name and price." });
+  }
+
   if (!giftId) {
-    return res.status(400).json({ error: "The giftId is required." });
+    return res.status(400).json({ message: "The giftId is required." });
   }
 
   try {
@@ -440,20 +464,49 @@ app.patch('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
     );
 
     if (result.rowCount === 0) {
-      return res.status(404).json({ error: "Gift not found or not belonging to this user." });
+      return res.status(404).json({ message: "Gift not found or not belonging to this user." });
     }
 
     res.status(200).json(result.rows[0]);
   } catch (error) {
     console.error("Update gift error:", error);
-    res.status(500).json({ error: "Server Error." });
+    res.status(500).json({ message: "Server Error." });
   }
 });
 
-app.listen(port, () => {
-  console.log(`API available on http://localhost:${port}`);
-});
+// ------------------------------------  END GIFTS  ------------------------------------
 
+
+// ------------------------------------  AUTHENTIFICATION  ------------------------------------
+
+/**
+ * Check if the user got authorizations
+ */
+function authenticateToken(req, res, next) {
+  const token = req.cookies.token;
+
+  if (!token) {
+    return res.status(401).json({
+      message: 'Authentication required.'
+    });
+  }
+
+  try {
+    const user = jwt.verify(token, process.env.JWT);
+
+    req.user = user;
+
+    next();
+  } catch (error) {
+    return res.status(401).json({
+      message: 'Invalid or expired token.'
+    });
+  }
+}
+
+/**
+ * Check credentials to log the user and generate its token
+ */
 app.post('/api/login', loginLimiter, async (req, res) => {
   try {
     const { name, surname, password } = req.body;
@@ -531,6 +584,9 @@ app.post('/api/login', loginLimiter, async (req, res) => {
   }
 });
 
+/**
+ * Log out the user and delete its token
+ */
 app.post('/api/logout', (req, res) => {
   res.clearCookie('token', {
     httpOnly: true,
@@ -540,3 +596,5 @@ app.post('/api/logout', (req, res) => {
 
   return res.status(204).end();
 });
+
+// ------------------------------------  END AUTHENTIFICATION  ------------------------------------
