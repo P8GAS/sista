@@ -301,6 +301,7 @@ app.get('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
           g.name,
           g.brand,
           g.price,
+          g.comment,
           g.url,
           g.photo,
           g.reserved
@@ -325,7 +326,7 @@ app.get('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
  */
 app.post('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
   const { userId } = req.params;
-  const { name, brand, price, url, photo } = req.body;
+  const { name, brand, price, comment, url, photo } = req.body;
 
   if (!name || !name.trim() || !price) {
     return res.status(400).json({
@@ -347,14 +348,15 @@ app.post('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
 
     const result = await pool.query(
       `
-        INSERT INTO gifts (name, brand, price, url, photo, user_id)
-        VALUES ($1, $2, $3, $4, $5, $6)
-        RETURNING id, name, brand, price, url, photo, user_id
+        INSERT INTO gifts (name, brand, price, comment, url, photo, user_id)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
+        RETURNING id, name, brand, price, comment, url, photo, user_id
       `,
       [
         name.trim(),
         brand?.trim() || null,
         price || null,
+        comment?.trim() || null,
         url?.trim() || null,
         photo?.trim() || null,
         userId
@@ -443,7 +445,7 @@ app.patch('/api/users/:userId/gifts/reserve', authenticateToken, async (req, res
 app.patch('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
   const { userId } = req.params;
   const giftId = req.query.giftId;
-  const { name, brand, price, url, photo } = req.body;
+  const { name, brand, price, comment, url, photo } = req.body;
 
   if(!name || !name.trim() || !price) {
     return res.status(400).json({ message: "Gift require name and price." });
@@ -457,11 +459,11 @@ app.patch('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
     const result = await pool.query(
       `
         UPDATE gifts
-        SET name = $1, brand = $2, price = $3, url = $4, photo = $5
-        WHERE id = $6 AND user_id = $7
-        RETURNING id, name, brand, price, url, photo, reserved
+        SET name = $1, brand = $2, price = $3, comment = $4, url = $5, photo = $6
+        WHERE id = $7 AND user_id = $8
+        RETURNING id, name, brand, price, comment, url, photo, reserved
       `,
-      [name, brand, price, url, photo, giftId, userId]
+      [name, brand, price, comment, url, photo, giftId, userId]
     );
 
     if (result.rowCount === 0) {
