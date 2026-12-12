@@ -58,7 +58,7 @@ function authenticateToken(req, res, next) {
 
         const renewedToken = jwt.sign(
             {
-                userId: userId,
+                userId: user.userId,
                 name: user.name,
                 surname: user.surname,
                 exp: newExp
