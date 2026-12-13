@@ -1,4 +1,5 @@
 import {Component, inject, input, InputSignal, output, OutputEmitterRef} from '@angular/core';
+import {GiftDetailsModalComponent} from '../gift-details-modal/gift-details-modal.component';
 import { Gift } from '../../../../shared/models/gift.model';
 import {GiftService} from '../../../../shared/services/gift.service';
 import {AuthService} from '../../../../shared/services/auth.service';
@@ -8,6 +9,7 @@ import {EditGiftModalComponent} from '../edit-gift-modal/edit-gift-modal.compone
 @Component({
   selector: 'app-gift-card',
   imports: [
+    GiftDetailsModalComponent,
     EditGiftModalComponent
   ],
   templateUrl: './gift-card.component.html',
@@ -19,12 +21,16 @@ export class GiftCardComponent {
   private route: ActivatedRoute = inject(ActivatedRoute);
 
   gift: InputSignal<Gift> = input.required<Gift>();
-  expanded: InputSignal<boolean> = input(false);
-  showImage: InputSignal<boolean> = input(true);
-  toggleExpanded: OutputEmitterRef<void> = output<void>();
   loadGifts: OutputEmitterRef<void> = output<void>();
   isCurrentUserPage: boolean = false;
   isEditGiftModalOpen: boolean = false;
+  isGiftDetailsModalOpen: boolean = false;
+  cardPosition!: DOMRect;
+
+  openGiftDetailsModal(event: MouseEvent): void {
+    this.cardPosition = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    this.isGiftDetailsModalOpen = true;
+  }
 
   ngOnInit(): void {
     const id: string | null = this.route.snapshot.paramMap.get('id');
@@ -64,6 +70,7 @@ export class GiftCardComponent {
   }
 
   openEditGiftModal(): void {
+    this.isGiftDetailsModalOpen = false;
     this.isEditGiftModalOpen = true;
   }
 

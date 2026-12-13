@@ -42,27 +42,11 @@
   max-width: calc(
     (100% - (var(--cols) - 1) * var(--gap)) / var(--cols)
   );
-
-  transition:
-    flex-basis 0.4s ease,
-    max-width 0.4s ease;
-}
-
-.gift-grid-item--expanded {
-  flex-basis: calc(
-    2 * ((100% - (var(--cols) - 1) * var(--gap)) / var(--cols))
-    + var(--gap)
-  );
-
-  max-width: calc(
-    2 * ((100% - (var(--cols) - 1) * var(--gap)) / var(--cols))
-    + var(--gap)
-  );
 }
 
 @media (max-width: 767.98px) {
   .gifts-grid {
     --cols: 2;
-    --gift-card-height: 250px;
+    --gift-card-height: auto;
   }
 }

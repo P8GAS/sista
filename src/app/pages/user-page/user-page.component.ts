@@ -30,11 +30,6 @@ export class UserPageComponent implements OnInit, OnDestroy {
   user: User | null = null;
   gifts: Gift[] = [];
 
-  expandedGiftId: number | null = null;
-  transitioningGiftIds: Set<number> = new Set<number>();
-
-  private giftTransitionTimer?: ReturnType<typeof setTimeout>;
-
   errorMessage: string = '';
   isLoading: boolean = true;
   isGiftModalOpen: boolean = false;
@@ -74,10 +69,6 @@ export class UserPageComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.routeSub?.unsubscribe();
-
-    if (this.giftTransitionTimer) {
-      clearTimeout(this.giftTransitionTimer);
-    }
   }
 
   loadGifts(id: string): void {
@@ -94,38 +85,6 @@ export class UserPageComponent implements OnInit, OnDestroy {
 
   openGiftModal(): void {
     this.isGiftModalOpen = true;
-  }
-
-  toggleGift(giftId: number): void {
-    const previousGiftId: number | null = this.expandedGiftId;
-    const idsToHide = new Set<number>(this.transitioningGiftIds);
-
-    idsToHide.add(giftId);
-
-    if (previousGiftId !== null) {
-      idsToHide.add(previousGiftId);
-    }
-
-    this.transitioningGiftIds = idsToHide;
-
-    this.expandedGiftId =
-      this.expandedGiftId === giftId ? null : giftId;
-  }
-
-  onGiftTransitionEnd(event: TransitionEvent, giftId: number): void {
-    if (event.target !== event.currentTarget) {
-      return;
-    }
-
-    if (event.propertyName !== 'flex-basis') {
-      return;
-    }
-
-    const updatedIds = new Set(this.transitioningGiftIds);
-
-    updatedIds.delete(giftId);
-
-    this.transitioningGiftIds = updatedIds;
   }
 
   goBack(): void {

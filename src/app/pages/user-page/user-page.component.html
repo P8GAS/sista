@@ -47,16 +47,9 @@
             } @else {
               <section class="gifts-grid mt-3">
                 @for (gift of gifts; track gift.id) {
-                  <div
-                    class="gift-grid-item"
-                    [class.gift-grid-item--expanded]="expandedGiftId === gift.id"
-                    (transitionend)="onGiftTransitionEnd($event, gift.id)"
-                  >
+                  <div class="gift-grid-item">
                     <app-gift-card
                       [gift]="gift"
-                      [expanded]="expandedGiftId === gift.id"
-                      [showImage]="!transitioningGiftIds.has(gift.id)"
-                      (toggleExpanded)="toggleGift(gift.id)"
                       (loadGifts)="loadGifts(userId)"
                     ></app-gift-card>
                   </div>

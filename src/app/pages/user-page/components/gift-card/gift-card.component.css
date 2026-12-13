@@ -38,19 +38,6 @@
    z-index: 10;
  }
 
-.gift-card .card-body {
-  height: 100%;
-  overflow: hidden;
-}
-
-.gift-card__content {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  gap: 1rem;
-}
-
 .gift-card__image {
   width: 100%;
   aspect-ratio: 1 / 1;
@@ -65,46 +52,3 @@
   height: 100%;
   object-fit: cover;
 }
-
-.gift-card__content--expanded {
-  flex-direction: row;
-  align-items: stretch;
-}
-
-.gift-card__content--expanded .gift-card__image {
-  width: calc(50% - 0.5rem);
-  height: 100%;
-  aspect-ratio: auto;
-  flex: 0 0 calc(50% - 0.5rem);
-}
-
-.gift-card__details {
-  width: calc(50% - 0.5rem);
-  min-width: 0;
-  min-height: 0;
-  overflow-y: auto;
-
-  padding-right: 3rem;
-}
-
-.btn-view {
-  background-color: #819a5f;
-  color: white;
-  transition: transform 0.2s ease-in;
-}
-.btn-view:hover {
-  background-color: #b4ba72;
-  transform: translateY(-2px);
-  box-shadow: 0 3px 6px rgba(60, 75, 40, 0.25);
-}
-
- .btn-reserve {
-   background-color: #9c6bb4;
-   color: white;
-   transition: transform 0.2s ease-in;
- }
- .btn-reserve:hover {
-   background-color: #c196c8;
-   transform: translateY(-2px);
-   box-shadow: 0 3px 6px rgba(60, 75, 40, 0.25);
- }
