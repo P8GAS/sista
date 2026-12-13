@@ -1,0 +1,175 @@
+.modal {
+  --duration: 500ms;
+  background-color: rgba(15, 18, 12, 0.25);
+  backdrop-filter: blur(6px);
+  transition: background-color var(--duration), backdrop-filter var(--duration);
+}
+
+.modal-dialog {
+  width: min(90vw, 600px);
+  max-width: none;
+  margin-inline: auto;
+  perspective: 1200px;
+}
+
+.modal-content {
+  background-color: rgba(255, 255, 255, 0.5);
+  transition: transform var(--duration) ease-in-out;
+}
+
+.gift-front {
+  transform: rotateY(180deg);
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s calc(var(--duration) / 2);
+}
+
+.gift-details {
+  transition: visibility 0s var(--duration);
+}
+
+.modal.closing {
+  animation: close-modal var(--duration) forwards;
+}
+
+@keyframes close-modal {
+  to {
+    background-color: transparent;
+    backdrop-filter: blur(0);
+  }
+}
+
+@starting-style {
+  .modal {
+    background-color: transparent;
+    backdrop-filter: blur(0);
+  }
+}
+
+.at-card,
+.at-card .gift-front {
+  transition: none;
+}
+
+.modal-content.at-card,
+.closing .modal-content {
+  transform: var(--card-position);
+}
+
+.at-card .gift-front,
+.closing .gift-front {
+  visibility: visible;
+}
+
+.at-card .gift-details,
+.closing .gift-details {
+  visibility: hidden;
+  transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal {
+    --duration: 1ms;
+  }
+}
+
+.gift-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gift-info {
+  max-height: 90dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.gift-preview {
+  flex: none;
+  height: 32dvh;
+}
+
+.gift-preview .gift-photo {
+  object-fit: contain;
+}
+
+.gift-description {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gift-comment {
+  white-space: pre-wrap;
+}
+
+.modal-content .btn {
+  border: 0;
+}
+
+.modal-content .btn:not(.btn-sm) {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+@media (max-width: 767.98px) {
+  .modal-dialog {
+    /* Reserve space for the close button and its gap below the panel. */
+    --close-space: 56px;
+    padding-bottom: var(--close-space);
+  }
+
+  .gift-info {
+    max-height: calc(90dvh - var(--close-space));
+  }
+
+  .gift-close {
+    top: calc(100% + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Let the full text contribute to the scrollable height on phones. */
+  .gift-description {
+    flex-shrink: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .gift-close {
+    top: 0.25rem;
+    right: 0.25rem;
+  }
+
+  .gift-preview {
+    width: 46%;
+    height: 250px;
+  }
+}
+
+.btn-view {
+  background-color: #819a5f;
+  color: white;
+  transition: transform 0.2s ease-in;
+}
+.btn-view:hover {
+  background-color: #b4ba72;
+  transform: translateY(-2px);
+  box-shadow: 0 3px 6px rgba(60, 75, 40, 0.25);
+}
+
+.btn-reserve {
+   background-color: #9c6bb4;
+   color: white;
+   transition: transform 0.2s ease-in;
+}
+.btn-reserve:hover {
+   background-color: #c196c8;
+   transform: translateY(-2px);
+   box-shadow: 0 3px 6px rgba(60, 75, 40, 0.25);
+}
