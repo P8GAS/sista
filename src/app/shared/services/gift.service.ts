@@ -40,6 +40,16 @@ export class GiftService {
     );
   }
 
+  toggleArchive(userId: number, giftId: number, archived: boolean, confirmReservation: boolean): Observable<Object> {
+    const url = `${this.apiUrl}/${userId}/gifts/archive`;
+
+    return this.http.patch(
+      url,
+      { archived, confirmReservation },
+      { withCredentials: true, params: { giftId: giftId.toString() } }
+    );
+  }
+
   editGift(
     userId: number | undefined,
     giftId: number,

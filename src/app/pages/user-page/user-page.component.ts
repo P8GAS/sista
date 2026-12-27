@@ -2,6 +2,7 @@ import {Component, inject, OnDestroy, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {UserService} from '../../shared/services/user.service';
 import {User} from '../../shared/models/user.model';
+import {AuthService} from '../../shared/services/auth.service';
 import {GiftService} from '../../shared/services/gift.service';
 import {Gift} from '../../shared/models/gift.model';
 import {GiftCardComponent} from './components/gift-card/gift-card.component';
@@ -27,6 +28,11 @@ export class UserPageComponent implements OnInit, OnDestroy {
   private readonly userService: UserService = inject(UserService);
   private readonly giftService: GiftService = inject(GiftService);
 
+  private readonly authService = inject(AuthService);
+  isCurrentUserPage: boolean = false;
+  showArchived: boolean = false;
+  archivedGifts: Gift[] = [];
+
   user: User | null = null;
   gifts: Gift[] = [];
 
@@ -49,6 +55,10 @@ export class UserPageComponent implements OnInit, OnDestroy {
       }
 
       this.userId = id;
+      this.isCurrentUserPage = Number(id) === Number(this.authService.currentUser()?.id);
+      this.showArchived = false;
+      this.gifts = [];
+      this.archivedGifts = [];
       this.isLoading = true;
 
       this.userService.getUserById(id).subscribe({
@@ -74,7 +84,9 @@ export class UserPageComponent implements OnInit, OnDestroy {
   loadGifts(id: string): void {
     this.giftService.getGiftsByUserId(id).subscribe({
       next: (gifts: Gift[]): void => {
-        this.gifts = gifts;
+        if (id !== this.userId) return;
+        this.gifts = gifts.filter(gift => !gift.archived);
+        this.archivedGifts = gifts.filter(gift => gift.archived);
       },
       error: (error: any): void => {
         console.error(error);

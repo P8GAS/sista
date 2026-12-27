@@ -9,6 +9,19 @@
   overflow: hidden;
 }
 
+.archived-card {
+  background: linear-gradient(135deg, #eeeeeee6, #bdbdbdcc);
+  border: 1px solid #999;
+}
+
+.archived-card .gift-photo {
+  filter: grayscale(100%);
+}
+
+.archive-badge {
+  background-color: #505050;
+}
+
 .reserved-card {
  filter: grayscale(100%);
  opacity: 0.75;

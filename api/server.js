@@ -304,12 +304,13 @@ app.get('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
           g.comment,
           g.url,
           g.photo,
-          g.reserved
+          g.reserved,
+          g.archived
         FROM gifts g
-        WHERE g.user_id = $1
+        WHERE g.user_id = $1 AND (NOT g.archived OR g.user_id = $2)
         ORDER BY g.id
       `,
-      [userId]
+      [userId, req.user.userId]
     );
 
     res.json(result.rows);
@@ -350,7 +351,7 @@ app.post('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
       `
         INSERT INTO gifts (name, brand, price, comment, url, photo, user_id)
         VALUES ($1, $2, $3, $4, $5, $6, $7)
-        RETURNING id, name, brand, price, comment, url, photo, user_id
+        RETURNING id, name, brand, price, comment, url, photo, user_id, archived
       `,
       [
         name.trim(),
@@ -422,8 +423,8 @@ app.patch('/api/users/:userId/gifts/reserve', authenticateToken, async (req, res
       `
         UPDATE gifts
         SET reserved = $1
-        WHERE id = $2 AND user_id = $3
-        RETURNING id, name, reserved
+        WHERE id = $2 AND user_id = $3 AND NOT archived
+        RETURNING id, name, reserved, archived
       `,
       [reserved, giftId, userId]
     );
@@ -435,6 +436,62 @@ app.patch('/api/users/:userId/gifts/reserve', authenticateToken, async (req, res
     res.status(200).json(result.rows[0]);
   } catch (error) {
     console.error("Reserving error:", error);
+    res.status(500).json({ message: "Server Error." });
+  }
+});
+
+/**
+ * Archive or restore a gift on your own page
+ */
+app.patch('/api/users/:userId/gifts/archive', authenticateToken, async (req, res) => {
+  const { userId } = req.params;
+  const giftId = req.query.giftId;
+  const archived = req.body?.archived;
+
+  if (String(req.user.userId) !== userId) {
+    return res.status(403).json({ message: "You can only archive or restore your own gifts." });
+  }
+
+  if (typeof giftId !== 'string' || !/^[0-9]+$/.test(giftId)) {
+    return res.status(400).json({ message: "A valid giftId is required." });
+  }
+
+  if (typeof archived !== 'boolean') {
+    return res.status(400).json({ message: "The 'archived' value must be a boolean." });
+  }
+
+  try {
+    const result = await pool.query(
+      `
+        UPDATE gifts
+        SET archived = $1, reserved = false
+        WHERE id = $2 AND user_id = $3 AND archived <> $1
+          AND (NOT $1 OR reserved IS NOT TRUE OR $4)
+        RETURNING id, name, archived, reserved
+      `,
+      [archived, giftId, userId, req.body.confirmReservation === true]
+    );
+
+    if (result.rowCount === 0) {
+      const gift = await pool.query(
+        'SELECT archived, reserved FROM gifts WHERE id = $1 AND user_id = $2',
+        [giftId, userId]
+      );
+
+      if (!gift.rowCount) {
+        return res.status(404).json({ message: "Gift not found." });
+      }
+
+      if (archived && !gift.rows[0].archived && gift.rows[0].reserved) {
+        return res.status(409).json({ message: "This gift is reserved." });
+      }
+
+      return res.json(gift.rows[0]);
+    }
+
+    res.json(result.rows[0]);
+  } catch (error) {
+    console.error("Archive error:", error);
     res.status(500).json({ message: "Server Error." });
   }
 });
@@ -461,7 +518,7 @@ app.patch('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
         UPDATE gifts
         SET name = $1, brand = $2, price = $3, comment = $4, url = $5, photo = $6
         WHERE id = $7 AND user_id = $8
-        RETURNING id, name, brand, price, comment, url, photo, reserved
+        RETURNING id, name, brand, price, comment, url, photo, reserved, archived
       `,
       [name, brand, price, comment, url, photo, giftId, userId]
     );

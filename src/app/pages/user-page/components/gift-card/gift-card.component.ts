@@ -25,9 +25,11 @@ export class GiftCardComponent {
   isCurrentUserPage: boolean = false;
   isEditGiftModalOpen: boolean = false;
   isGiftDetailsModalOpen: boolean = false;
+  showArchiveWarning: boolean = false;
   cardPosition!: DOMRect;
 
   openGiftDetailsModal(event: MouseEvent): void {
+    this.showArchiveWarning = false;
     this.cardPosition = (event.currentTarget as HTMLElement).getBoundingClientRect();
     this.isGiftDetailsModalOpen = true;
   }
@@ -35,6 +37,31 @@ export class GiftCardComponent {
   ngOnInit(): void {
     const id: string | null = this.route.snapshot.paramMap.get('id');
     this.isCurrentUserPage = id !== null && Number(id) === Number(this.authService.currentUser()?.id);
+  }
+
+  archiveGift(): void {
+    const userId = this.authService.currentUser()?.id;
+    if (!userId || !this.isCurrentUserPage) return;
+
+    const gift = this.gift();
+    if (!gift.archived && gift.reserved && !this.showArchiveWarning) {
+      this.showArchiveWarning = true;
+      return;
+    }
+
+    this.giftService.toggleArchive(userId, gift.id, !gift.archived, this.showArchiveWarning).subscribe({
+      next: (): void => {
+        this.isGiftDetailsModalOpen = false;
+        this.loadGifts.emit();
+      },
+      error: (error): void => {
+        if (error.status === 409) {
+          this.showArchiveWarning = true;
+          return;
+        }
+        console.error("Error updating gift archive", error);
+      }
+    });
   }
 
   deleteGift(giftId: number): void {

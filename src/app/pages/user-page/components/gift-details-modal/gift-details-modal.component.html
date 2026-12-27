@@ -9,8 +9,8 @@
   (click)="onClose()"
   (animationend)="onAnimationEnd($event)"
 >
-  <div class="modal-dialog modal-dialog-centered">
-    <div #panel tabindex="-1" class="modal-content glassy rounded-4" (click)="$event.stopPropagation()">
+  <div class="modal-dialog modal-dialog-centered flex-column justify-content-center">
+    <div #panel [inert]="showArchiveWarning()" tabindex="-1" class="modal-content glassy rounded-4" (click)="$event.stopPropagation()">
       <div class="gift-front position-absolute top-0 start-0 w-100 h-100 p-3" aria-hidden="true">
         @if (gift().photo) {
           <img [src]="gift().photo" [alt]="gift().name" class="gift-photo rounded-3" />
@@ -44,7 +44,7 @@
               <h3 class="h6 fw-bold mb-1">Comment</h3>
               <p class="gift-comment mb-0">{{ gift().comment }}</p>
             }
-            <div class="d-flex flex-wrap justify-content-end align-items-center gap-3 mt-auto">
+            <div class="d-flex justify-content-end align-items-center gap-1 mt-auto">
               @if (gift().url) {
                 <a class="btn btn-view btn-sm" [href]="gift().url" target="_blank" rel="noopener noreferrer">
                   View gift <i class="bi bi-box-arrow-up-right ms-1"></i>
@@ -61,6 +61,11 @@
                         (click)="editGift.emit()">
                   <i class="bi bi-pen"></i>
                 </button>
+                <button type="button" class="btn" [title]="gift().archived ? 'Restore gift' : 'Archive gift'"
+                        [attr.aria-label]="gift().archived ? 'Restore gift' : 'Archive gift'"
+                        (click)="archiveGift.emit()">
+                  <i class="bi" [class.bi-archive]="!gift().archived" [class.bi-arrow-counterclockwise]="gift().archived"></i>
+                </button>
                 <button type="button" class="btn" aria-label="Delete gift"
                         (click)="deleteGift.emit()">
                   <i class="bi bi-trash"></i>
@@ -71,5 +76,17 @@
         </div>
       </div>
     </div>
+    @if (showArchiveWarning()) {
+      <div #warning class="modal-content glassy rounded-4 archive-warning mt-3 p-3 small"
+           role="alertdialog" aria-modal="true" aria-labelledby="archive-title" aria-describedby="archive-message"
+           (click)="$event.stopPropagation()" (keydown.escape)="cancelArchive.emit()">
+        <strong id="archive-title">This gift is reserved</strong>
+        <p id="archive-message" class="mb-2">Archiving it will remove the reservation.</p>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-sm btn-light" (click)="cancelArchive.emit()">Cancel</button>
+          <button type="button" class="btn btn-sm btn-light glassy" (click)="archiveGift.emit()">Archive anyway</button>
+        </div>
+      </div>
+    }
   </div>
 </div>

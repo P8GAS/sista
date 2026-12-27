@@ -1,6 +1,7 @@
 <button
   type="button"
   class="card glassy rounded-2 gift-card w-100 p-3 p-md-4 gap-2 gap-md-3 align-items-start"
+  [class.archived-card]="gift().archived"
   [class.reserved-card]="gift().reserved && !isCurrentUserPage"
   [attr.aria-label]="'Open details for ' + gift().name"
   aria-haspopup="dialog"
@@ -18,7 +19,12 @@
       </span>
     }
   </span>
-  <span class="h5 fw-bold mt-md-auto mb-0">{{ gift().price }}€</span>
+  <span class="d-flex align-items-center justify-content-between flex-wrap gap-1 w-100 mt-md-auto">
+    <span class="h5 fw-bold mb-0">{{ gift().price }}€</span>
+    @if (gift().archived) {
+      <span class="badge rounded-pill archive-badge"><i class="bi bi-archive me-1"></i>Archived</span>
+    }
+  </span>
 </button>
 
 @if (isGiftDetailsModalOpen) {
@@ -29,6 +35,9 @@
     (closeModal)="isGiftDetailsModalOpen = $event"
     (reserveGift)="reserveGift()"
     (editGift)="openEditGiftModal()"
+    [showArchiveWarning]="showArchiveWarning"
+    (cancelArchive)="showArchiveWarning = false"
+    (archiveGift)="archiveGift()"
     (deleteGift)="deleteGift(gift().id)"
   ></app-gift-details-modal>
 }

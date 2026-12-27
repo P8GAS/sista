@@ -173,3 +173,24 @@
    transform: translateY(-2px);
    box-shadow: 0 3px 6px rgba(60, 75, 40, 0.25);
 }
+
+.archive-warning {
+  max-width: 360px;
+}
+
+.modal-dialog:has(.archive-warning) {
+  padding-bottom: 0;
+}
+
+.modal-content[inert] .gift-close {
+  display: none;
+}
+
+.modal-content[inert] .gift-info {
+  max-height: max(30dvh, 90dvh - 180px);
+}
+
+.archive-warning .btn.glassy:hover {
+  background: var(--bs-btn-hover-bg);
+  box-shadow: none;
+}

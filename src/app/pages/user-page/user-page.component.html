@@ -36,29 +36,29 @@
           <h2 class="fw-light fst-italic">{{ user.surname }}</h2>
         </section>
 
-        @if (gifts.length === 0) {
-          <h5 class="fst-italic">No gifts yet for this user.</h5>
-        } @else {
-          <section class="gifts-section mt-5">
-            <h2 class="fst-italic">Gifts</h2>
-
-            @if (gifts.length === 0) {
-              <h5 class="fst-italic">No gifts yet for this user.</h5>
-            } @else {
-              <section class="gifts-grid mt-3">
-                @for (gift of gifts; track gift.id) {
-                  <div class="gift-grid-item">
-                    <app-gift-card
-                      [gift]="gift"
-                      (loadGifts)="loadGifts(userId)"
-                    ></app-gift-card>
-                  </div>
-                }
-              </section>
+        <section class="gifts-section mt-5">
+          <div class="d-flex align-items-center justify-content-between gap-2">
+            <h2 class="fst-italic mb-0">{{ showArchived ? 'Archived gifts' : 'Gifts' }}</h2>
+            @if (isCurrentUserPage) {
+              <button type="button" class="btn glassy btn-sm" (click)="showArchived = !showArchived">
+                <i class="bi bi-archive me-1"></i>
+                {{ showArchived ? 'Show gifts' : 'Show archive' }}
+              </button>
+            }
+          </div>
+          <section class="gifts-grid mt-3">
+            @for (gift of (showArchived ? archivedGifts : gifts); track gift.id) {
+              <div class="gift-grid-item">
+                <app-gift-card
+                  [gift]="gift"
+                  (loadGifts)="loadGifts(userId)"
+                ></app-gift-card>
+              </div>
+            } @empty {
+              <h5 class="fst-italic">{{ showArchived ? 'No archived gifts yet.' : 'No gifts yet for this user.' }}</h5>
             }
           </section>
-
-        }
+        </section>
       }
 
       @if (isGiftModalOpen) {
