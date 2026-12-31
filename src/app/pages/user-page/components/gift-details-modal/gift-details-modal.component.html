@@ -10,68 +10,75 @@
   (animationend)="onAnimationEnd($event)"
 >
   <div class="modal-dialog modal-dialog-centered">
-    <div #panel tabindex="-1" class="modal-content glassy rounded-4" (click)="$event.stopPropagation()">
-      <div class="gift-front position-absolute top-0 start-0 w-100 h-100 p-3" aria-hidden="true">
-        @if (gift().photo) {
-          <img [src]="gift().photo" [alt]="gift().name" class="gift-photo rounded-3" />
-        } @else {
-          <span class="gift-photo rounded-3 bg-light d-flex align-items-center justify-content-center display-5">
-            {{ gift().name.charAt(0).toUpperCase() }}
-          </span>
-        }
-      </div>
+    <div class="gift-panel w-100 rounded-4">
+      <div #panel tabindex="-1" class="modal-content glassy rounded-4"
+           [class.reserved-card]="gift().reserved && !isCurrentUserPage()"
+           (click)="$event.stopPropagation()">
+        <div class="gift-front position-absolute top-0 start-0 w-100 h-100 p-3" aria-hidden="true">
+          @if (gift().photo) {
+            <img [src]="gift().photo" [alt]="gift().name" class="gift-photo rounded-3" />
+          } @else {
+            <span class="gift-photo rounded-3 bg-light d-flex align-items-center justify-content-center display-5">
+              {{ gift().name.charAt(0).toUpperCase() }}
+            </span>
+          }
+        </div>
 
-      <div class="gift-details">
-        <button type="button" class="btn gift-close position-absolute z-1"
-                aria-label="Close gift details" (click)="onClose()">
-          <i class="bi bi-x-lg"></i>
-        </button>
-        <div class="gift-info d-flex flex-column flex-md-row gap-3 gap-md-4 p-3 p-md-4">
-          <div class="gift-preview">
-            @if (gift().photo) {
-              <img [src]="gift().photo" [alt]="gift().name" class="gift-photo rounded-3" />
-            } @else {
-              <span class="gift-photo rounded-3 bg-light d-flex align-items-center justify-content-center display-5">
-                {{ gift().name.charAt(0).toUpperCase() }}
-              </span>
-            }
-          </div>
-          <div class="gift-description d-flex flex-column flex-grow-1 gap-2">
-            <h2 class="h4 fw-bold mb-0 pe-md-5">{{ gift().name }}</h2>
-            <p class="text-body-secondary mb-0">{{ gift().brand }}</p>
-            <p class="h5 fw-bold mb-2">{{ gift().price }}€</p>
-            @if (gift().comment) {
-              <h3 class="h6 fw-bold mb-0">Comment</h3>
-              <p class="gift-comment mb-2">{{ gift().comment }}</p>
-            }
-            <div class="d-flex flex-wrap justify-content-end align-items-center gap-3 mt-auto">
-              @if (gift().url) {
-                <a class="btn btn-view btn-sm" [href]="gift().url" target="_blank" rel="noopener noreferrer">
-                  View gift <i class="bi bi-box-arrow-up-right ms-1"></i>
-                </a>
-              }
-              @if (!isCurrentUserPage()) {
-                <button type="button" class="btn btn-reserve btn-sm"
-                        [disabled]="gift().reserved && !gift().reservedByMe"
-                        (click)="reserveGift.emit()">
-                  {{ gift().reservedByMe ? 'Unreserve' : gift().reserved ? 'Reserved' : 'Reserve' }}
-                  <i class="bi ms-1" [class.bi-bookmark-check-fill]="gift().reserved"
-                     [class.bi-bookmark-plus]="!gift().reserved"></i>
-                </button>
+        <div class="gift-details">
+          @if (gift().reserved && !isCurrentUserPage()) {
+            <span class="watermark-stamp">RESERVED</span>
+          }
+          <button type="button" class="btn gift-close position-absolute z-1"
+                  aria-label="Close gift details" (click)="onClose()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+          <div class="gift-info d-flex flex-column flex-md-row gap-3 gap-md-4 p-3 p-md-4">
+            <div class="gift-preview">
+              @if (gift().photo) {
+                <img [src]="gift().photo" [alt]="gift().name" class="gift-photo rounded-3" />
               } @else {
-                <button type="button" class="btn" aria-label="Edit gift"
-                        (click)="editGift.emit()">
-                  <i class="bi bi-pen"></i>
-                </button>
-                <button type="button" class="btn" aria-label="Delete gift"
-                        (click)="deleteGift.emit()">
-                  <i class="bi bi-trash"></i>
-                </button>
+                <span class="gift-photo rounded-3 bg-light d-flex align-items-center justify-content-center display-5">
+                  {{ gift().name.charAt(0).toUpperCase() }}
+                </span>
               }
             </div>
-            @if (!isCurrentUserPage() && gift().reserved && gift().reservedByName) {
-              <p class="small text-body-secondary text-end mb-0">Reserved by <strong>{{ gift().reservedByName }}</strong></p>
-            }
+            <div class="gift-description d-flex flex-column flex-grow-1 gap-2">
+              <h2 class="h4 fw-bold mb-0 pe-md-5">{{ gift().name }}</h2>
+              <p class="text-body-secondary mb-0">{{ gift().brand }}</p>
+              <p class="h5 fw-bold mb-2">{{ gift().price }}€</p>
+              @if (gift().comment) {
+                <h3 class="h6 fw-bold mb-0">Comment</h3>
+                <p class="gift-comment mb-2">{{ gift().comment }}</p>
+              }
+              <div class="d-flex flex-wrap justify-content-end align-items-center gap-3 mt-auto">
+                @if (gift().url) {
+                  <a class="btn btn-view btn-sm" [href]="gift().url" target="_blank" rel="noopener noreferrer">
+                    View gift <i class="bi bi-box-arrow-up-right ms-1"></i>
+                  </a>
+                }
+                @if (!isCurrentUserPage()) {
+                  <button type="button" class="btn btn-reserve btn-sm"
+                          [disabled]="gift().reserved && !gift().reservedByMe"
+                          (click)="reserveGift.emit()">
+                    {{ gift().reservedByMe ? 'Unreserve' : gift().reserved ? 'Reserved' : 'Reserve' }}
+                    <i class="bi ms-1" [class.bi-bookmark-check-fill]="gift().reserved"
+                       [class.bi-bookmark-plus]="!gift().reserved"></i>
+                  </button>
+                } @else {
+                  <button type="button" class="btn" aria-label="Edit gift"
+                          (click)="editGift.emit()">
+                    <i class="bi bi-pen"></i>
+                  </button>
+                  <button type="button" class="btn" aria-label="Delete gift"
+                          (click)="deleteGift.emit()">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                }
+              </div>
+              @if (!isCurrentUserPage() && gift().reserved && gift().reservedByName) {
+                <p class="small text-body-secondary text-end mb-0">Reserved by <strong>{{ gift().reservedByName }}</strong></p>
+              }
+            </div>
           </div>
         </div>
       </div>

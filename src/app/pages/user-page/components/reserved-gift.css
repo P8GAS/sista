@@ -1,0 +1,32 @@
+.reserved-card.glassy {
+  background: linear-gradient(135deg, rgba(215, 215, 215, 0.52), rgba(155, 155, 155, 0.30));
+}
+
+.reserved-card .gift-photo,
+.reserved-card .gift-description > :is(h2, h3, p),
+.reserved-card > .h5 {
+  filter: grayscale(100%);
+  opacity: 0.75;
+}
+
+.watermark-stamp {
+   position: absolute;
+   top: 50%;
+   left: 50%;
+   transform: translate(-50%, -50%) rotate(-15deg);
+
+   color: #c62828;
+   font-size: 2.5rem;
+   font-weight: 900;
+   letter-spacing: 4px;
+   text-transform: uppercase;
+
+   border: 5px solid currentColor;
+   border-radius: 10px;
+   padding: 10px 20px;
+
+   opacity: 0.5;
+
+   pointer-events: none;
+   z-index: 10;
+ }

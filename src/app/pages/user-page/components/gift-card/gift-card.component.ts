@@ -13,7 +13,7 @@ import {EditGiftModalComponent} from '../edit-gift-modal/edit-gift-modal.compone
     EditGiftModalComponent
   ],
   templateUrl: './gift-card.component.html',
-  styleUrl: './gift-card.component.css',
+  styleUrls: ['../reserved-gift.css', './gift-card.component.css'],
 })
 export class GiftCardComponent {
   private giftService: GiftService = inject(GiftService);

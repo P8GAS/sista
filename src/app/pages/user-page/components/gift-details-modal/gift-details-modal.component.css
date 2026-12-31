@@ -5,10 +5,43 @@
   transition: background-color var(--duration), backdrop-filter var(--duration);
 }
 
+.modal:has(.modal-content.reserved-card) {
+  background-color: transparent;
+}
+
+/* Dim only the area outside the translucent panel. */
+.gift-panel:has(.reserved-card)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 100vmax rgba(15, 18, 12, 0.25);
+  pointer-events: none;
+  transition: opacity var(--duration), background-color calc(var(--duration) / 5) ease-out var(--duration);
+}
+
+.gift-panel:has(.at-card)::before,
+.closing .gift-panel::before {
+  background-color: rgba(15, 18, 12, 0.25);
+  transition: opacity var(--duration);
+}
+
+.closing .gift-panel::before {
+  opacity: 0;
+}
+
+.gift-details .watermark-stamp {
+  font-size: min(11vw, 4.5rem);
+}
+
 .modal-dialog {
   width: min(90vw, 600px);
   max-width: none;
   margin-inline: auto;
+}
+
+.gift-panel {
+  position: relative;
   perspective: 1200px;
 }
 
@@ -40,6 +73,10 @@
 }
 
 @starting-style {
+  .gift-panel:has(.reserved-card)::before {
+    opacity: 0;
+  }
+
   .modal {
     background-color: transparent;
     backdrop-filter: blur(0);

@@ -4,7 +4,7 @@ import {Gift} from '../../../../shared/models/gift.model';
 @Component({
   selector: 'app-gift-details-modal',
   templateUrl: './gift-details-modal.component.html',
-  styleUrl: './gift-details-modal.component.css',
+  styleUrls: ['../reserved-gift.css', './gift-details-modal.component.css'],
 })
 export class GiftDetailsModalComponent {
   gift: InputSignal<Gift> = input.required<Gift>();
