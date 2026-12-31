@@ -23,7 +23,6 @@ yarn-error.log
 
 # Visual Studio Code
 .vscode/*
-!.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
@@ -44,3 +43,5 @@ __screenshots__/
 Thumbs.db
 /api/.env
 /.env
+
+/README-PRIVATE-SISTA.md

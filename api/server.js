@@ -304,12 +304,15 @@ app.get('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
           g.comment,
           g.url,
           g.photo,
-          g.reserved
+          g.user_id <> $2 AND g.reserved IS TRUE AS reserved,
+          COALESCE(r.id = $2, false) AS "reservedByMe",
+          r.name || ' (' || r.surname || ')' AS "reservedByName"
         FROM gifts g
+        LEFT JOIN users r ON r.id = g.reserved_by AND g.reserved AND g.user_id <> $2
         WHERE g.user_id = $1
         ORDER BY g.id
       `,
-      [userId]
+      [userId, req.user.userId]
     );
 
     res.json(result.rows);
@@ -407,7 +410,12 @@ app.delete('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
 app.patch('/api/users/:userId/gifts/reserve', authenticateToken, async (req, res) => {
   const { userId } = req.params;
   const giftId = req.query.giftId;
-  const { reserved } = req.body;
+  const reserved = req.body?.reserved;
+  const currentUserId = req.user.userId;
+
+  if (String(currentUserId) === userId) {
+    return res.status(403).json({ message: "You cannot reserve your own gifts." });
+  }
 
   if (!giftId) {
     return res.status(400).json({ message: "The giftId is required." });
@@ -421,15 +429,16 @@ app.patch('/api/users/:userId/gifts/reserve', authenticateToken, async (req, res
     const result = await pool.query(
       `
         UPDATE gifts
-        SET reserved = $1
-        WHERE id = $2 AND user_id = $3
+        SET reserved = $1, reserved_by = CASE WHEN $1 THEN $4::bigint ELSE NULL END
+        WHERE id = $2 AND user_id = $3 AND user_id <> $4
+          AND (($1 AND reserved IS NOT TRUE) OR (NOT $1 AND reserved_by = $4))
         RETURNING id, name, reserved
       `,
-      [reserved, giftId, userId]
+      [reserved, giftId, userId, currentUserId]
     );
 
     if (result.rowCount === 0) {
-      return res.status(404).json({ message: "Gift not found or not belonging to this user." });
+      return res.status(409).json({ message: "This reservation cannot be changed." });
     }
 
     res.status(200).json(result.rows[0]);
@@ -461,9 +470,9 @@ app.patch('/api/users/:userId/gifts', authenticateToken, async (req, res) => {
         UPDATE gifts
         SET name = $1, brand = $2, price = $3, comment = $4, url = $5, photo = $6
         WHERE id = $7 AND user_id = $8
-        RETURNING id, name, brand, price, comment, url, photo, reserved
+        RETURNING id, name, brand, price, comment, url, photo, user_id <> $9 AND reserved IS TRUE AS reserved
       `,
-      [name, brand, price, comment, url, photo, giftId, userId]
+      [name, brand, price, comment, url, photo, giftId, userId, req.user.userId]
     );
 
     if (result.rowCount === 0) {

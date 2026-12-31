@@ -51,22 +51,23 @@ export class GiftCardComponent {
   }
 
   reserveGift(): void {
-      const userId: string | null = this.route.snapshot.paramMap.get('id');
-      const giftId: number = this.gift().id;
+    const userId = this.route.snapshot.paramMap.get('id');
+    const gift = this.gift();
+    if (!userId || this.isCurrentUserPage || (gift.reserved && !gift.reservedByMe)) return;
 
-      const newReservedState: boolean = !this.gift().reserved;
-
-      if(userId !== null) {
-        this.giftService.toggleReservation(+userId, giftId, newReservedState)
-          .subscribe({
-            next: (): void => {
-              this.gift().reserved = newReservedState;
-            },
-            error: (err: any): void => {
-              console.error("Error while reserving", err);
-            }
-          });
+    const reserved = !gift.reserved;
+    this.giftService.toggleReservation(+userId, gift.id, reserved).subscribe({
+      next: (): void => {
+        this.loadGifts.emit();
+      },
+      error: (error): void => {
+        if (error.status === 409) {
+          this.loadGifts.emit();
+          return;
+        }
+        console.error("Error while reserving", error);
       }
+    });
   }
 
   openEditGiftModal(): void {

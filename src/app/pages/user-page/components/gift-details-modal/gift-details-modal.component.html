@@ -36,13 +36,13 @@
               </span>
             }
           </div>
-          <div class="gift-description d-flex flex-column flex-grow-1">
-            <h2 class="h4 fw-bold mb-1 pe-md-5">{{ gift().name }}</h2>
-            <p class="text-body-secondary mb-2">{{ gift().brand }}</p>
-            <p class="h5 fw-bold mb-3">{{ gift().price }}€</p>
+          <div class="gift-description d-flex flex-column flex-grow-1 gap-2">
+            <h2 class="h4 fw-bold mb-0 pe-md-5">{{ gift().name }}</h2>
+            <p class="text-body-secondary mb-0">{{ gift().brand }}</p>
+            <p class="h5 fw-bold mb-2">{{ gift().price }}€</p>
             @if (gift().comment) {
-              <h3 class="h6 fw-bold mb-1">Comment</h3>
-              <p class="gift-comment mb-0">{{ gift().comment }}</p>
+              <h3 class="h6 fw-bold mb-0">Comment</h3>
+              <p class="gift-comment mb-2">{{ gift().comment }}</p>
             }
             <div class="d-flex flex-wrap justify-content-end align-items-center gap-3 mt-auto">
               @if (gift().url) {
@@ -51,8 +51,10 @@
                 </a>
               }
               @if (!isCurrentUserPage()) {
-                <button type="button" class="btn btn-reserve btn-sm" (click)="reserveGift.emit()">
-                  {{ gift().reserved ? 'Reserved' : 'Reserve' }}
+                <button type="button" class="btn btn-reserve btn-sm"
+                        [disabled]="gift().reserved && !gift().reservedByMe"
+                        (click)="reserveGift.emit()">
+                  {{ gift().reservedByMe ? 'Unreserve' : gift().reserved ? 'Reserved' : 'Reserve' }}
                   <i class="bi ms-1" [class.bi-bookmark-check-fill]="gift().reserved"
                      [class.bi-bookmark-plus]="!gift().reserved"></i>
                 </button>
@@ -67,6 +69,9 @@
                 </button>
               }
             </div>
+            @if (!isCurrentUserPage() && gift().reserved && gift().reservedByName) {
+              <p class="small text-body-secondary text-end mb-0">Reserved by <strong>{{ gift().reservedByName }}</strong></p>
+            }
           </div>
         </div>
       </div>

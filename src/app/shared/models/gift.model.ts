@@ -8,6 +8,8 @@ export interface Gift {
   photo: string | null;
   userId: number;
   reserved: boolean;
+  reservedByMe: boolean;
+  reservedByName: string | null;
 }
 
 export interface CreateGift {
